@@ -16,7 +16,6 @@ app.use(express.json());
 
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
-// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/kyc', kycRoutes); 
