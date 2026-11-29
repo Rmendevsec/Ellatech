@@ -19,7 +19,6 @@ export function CartProvider({ children }) {
       if (existing) {
         return prev.map((item) => item.id === product.id ? { ...item, qty: item.qty + 1 } : item);
       }
-      // Note: backend products have merchantProfileId
       return [...prev, { ...product, qty: 1 }];
     });
   };
