@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, money } from "../api.js";
-import { useCart } from "../cart.jsx";
+import { useCart } from "../Cart.jsx";
 import { Btn, Card, Field, Msg } from "../ui.jsx";
 
 export default function Checkout() {
