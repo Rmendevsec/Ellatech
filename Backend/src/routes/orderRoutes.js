@@ -12,8 +12,8 @@ const router = express.Router();
 
 router.use(protect); 
 
-router.post('/', authorize('CUSTOMER'), createOrder);
-router.get('/my-orders', authorize('CUSTOMER'), getMyOrders);
+router.post('/', authorize('CUSTOMER', 'ADMIN'), createOrder);
+router.get('/my-orders', authorize('CUSTOMER', 'ADMIN'), getMyOrders);
 
 router.get('/available', authorize('DRIVER'), getAvailableOrders);
 router.patch('/:id/accept', authorize('DRIVER'), acceptOrder);
