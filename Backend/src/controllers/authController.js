@@ -91,7 +91,19 @@ export const registerMerchant = (req, res) => createUser(req, res, 'MERCHANT');
 export const loginUser = async (req, res) => {
   try {
     const validatedData = loginSchema.parse(req.body);
-    const user = await prisma.user.findUnique({ where: { phone: validatedData.phone } });
+    const cleanPhone = validatedData.phone.replace(/[\s-]/g, "");
+    
+    // Search by phone OR email
+    const user = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { phone: validatedData.phone },
+          { phone: cleanPhone },
+          { email: validatedData.phone }
+        ]
+      }
+    });
+    
     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
 
     const isMatch = await bcrypt.compare(validatedData.password, user.passwordHash);
