@@ -5,7 +5,7 @@ export const useCart = () => useContext(CartContext);
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("merkato_cart")) || []; } 
+    try { return JSON.parse(localStorage.getItem("merkato_cart")) || []; }
     catch { return []; }
   });
 
@@ -14,13 +14,25 @@ export function CartProvider({ children }) {
   }, [cart]);
 
   const addToCart = (product) => {
+    if (cart.length > 0 && cart[0].merchantProfileId !== product.merchantProfileId) {
+      return "Your cart has items from another store. Please finish or clear it first.";
+    }
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
         return prev.map((item) => item.id === product.id ? { ...item, qty: item.qty + 1 } : item);
       }
-      return [...prev, { ...product, qty: 1 }];
+      return [...prev, {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        imageUrl: product.imageUrl,
+        merchantProfileId: product.merchantProfileId, // CRITICAL
+        storeName: product.merchantProfile?.storeName || "Store",
+        qty: 1,
+      }];
     });
+    return "";
   };
 
   const removeFromCart = (id) => setCart((prev) => prev.filter((item) => item.id !== id));
@@ -38,9 +50,10 @@ export function CartProvider({ children }) {
   const clearCart = () => setCart([]);
 
   const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const count = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQty, clearCart, total }}>
+    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQty, clearCart, total, count }}>
       {children}
     </CartContext.Provider>
   );
